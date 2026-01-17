@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EverLean Habit Architect</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom Font Import */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap');
+
+        :root {
+            --color-bone: #F9F9F7;
+            --color-emerald: #064E3B;
+            --color-emerald-light: #10B981;
+            --color-charcoal: #1A1A1A;
+            --color-gold: #D4AF37;
+        }
+
+        body {
+            background-color: var(--color-bone);
+            color: var(--color-charcoal);
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Chart Container Styling - Mandatory Requirement */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Constrained width for readability */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px; /* Responsive base height */
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+
+        .habit-card {
+            transition: all 0.3s ease;
+        }
+        .habit-card.active {
+            border-left: 4px solid var(--color-emerald);
+            background-color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-primary {
+            background-color: var(--color-emerald);
+            color: white;
+            transition: background-color 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #022c22;
+        }
+    </style>
+    <!-- Chosen Palette: Clinical Luxury (Bone #F9F9F7, Forest Green #064E3B, Charcoal #1A1A1A) -->
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Application Structure Plan:
+         1. Hero Header: Introduces the EverLean Philosophy.
+         2. The Why (Chart): Visualizes Willpower vs Design.
+         3. Interactive Habit Architect: The core application. 5 Tabs for 5 Habits.
+            - Each tab reveals specific content and a custom interactive tool.
+         4. Commitment Dashboard: Summary checklist.
+         5. Footer: Call to Action for Phase 1.
+    -->
+
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 py-6 sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex justify-between items-center max-w-5xl">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-[#064E3B] rounded-full flex items-center justify-center text-white font-serif font-bold text-lg">E</div>
+                <span class="text-xl font-bold tracking-tight text-[#064E3B]">EVERLEAN <span class="font-light text-gray-500">| Quickstart</span></span>
+            </div>
+            <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
+                <a href="#philosophy" class="hover:text-[#064E3B]">The Philosophy</a>
+                <a href="#habits" class="hover:text-[#064E3B]">The 5 Habits</a>
+                <a href="#next-steps" class="hover:text-[#064E3B]">Next Steps</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow">
+
+        <!-- Intro Section -->
+        <section id="philosophy" class="py-16 md:py-24 px-4 container mx-auto max-w-4xl text-center">
+            <span class="text-[#064E3B] font-bold tracking-widest text-xs uppercase mb-4 block">The EverLean Methodology</span>
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                Don't rely on willpower.<br><span class="serif italic text-[#064E3B]">Design your biology.</span>
+            </h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed mb-12">
+                Weight loss is often treated as a battle. At EverLean, we treat it as a design project. 
+                By installing these 5 simple habits, you stop fighting your biology and start working with it.
+            </p>
+
+            <!-- Visualization: Willpower vs Design -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div class="mb-4 text-left">
+                    <h3 class="text-lg font-bold text-gray-800">The Consistency Gap</h3>
+                    <p class="text-sm text-gray-500">Why diets fail vs. why systems succeed.</p>
+                </div>
+                <!-- Chart Container as per requirements -->
+                <div class="chart-container">
+                    <canvas id="philosophyChart"></canvas>
+                </div>
+                <div class="mt-4 text-xs text-gray-400 italic text-left">
+                    *Conceptual visualization of habit formation efficacy over time.
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Habit Architect -->
+        <section id="habits" class="py-16 bg-white border-t border-gray-100">
+            <div class="container mx-auto px-4 max-w-6xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Navigation (Left Column) -->
+                    <div class="lg:col-span-4 flex flex-col gap-2">
+                        <h2 class="text-2xl font-bold mb-6 px-2">The 5-Habit Blueprint</h2>
+                        
+                        <!-- Habit Nav Buttons -->
+                        <button onclick="loadHabit(1)" id="btn-habit-1" class="habit-card active p-4 rounded-xl text-left hover:bg-gray-50 group">
+                            <span class="text-xs font-bold text-gray-400 group-hover:text-[#064E3B] uppercase tracking-wide">Habit 01</span>
+                            <h3 class="text-lg font-semibold text-gray-800">The 20-Second Pause</h3>
+                        </button>
+
+                        <button onclick="loadHabit(2)" id="btn-habit-2" class="habit-card p-4 rounded-xl text-left hover:bg-gray-50 group">
+                            <span class="text-xs font-bold text-gray-400 group-hover:text-[#064E3B] uppercase tracking-wide">Habit 02</span>
+                            <h3 class="text-lg font-semibold text-gray-800">Protein First</h3>
+                        </button>
+
+                        <button onclick="loadHabit(3)" id="btn-habit-3" class="habit-card p-4 rounded-xl text-left hover:bg-gray-50 group">
+                            <span class="text-xs font-bold text-gray-400 group-hover:text-[#064E3B] uppercase tracking-wide">Habit 03</span>
+                            <h3 class="text-lg font-semibold text-gray-800">The Emotional Check-In</h3>
+                        </button>
+
+                        <button onclick="loadHabit(4)" id="btn-habit-4" class="habit-card p-4 rounded-xl text-left hover:bg-gray-50 group">
+                            <span class="text-xs font-bold text-gray-400 group-hover:text-[#064E3B] uppercase tracking-wide">Habit 04</span>
+                            <h3 class="text-lg font-semibold text-gray-800">Consistent Timing</h3>
+                        </button>
+
+                        <button onclick="loadHabit(5)" id="btn-habit-5" class="habit-card p-4 rounded-xl text-left hover:bg-gray-50 group">
+                            <span class="text-xs font-bold text-gray-400 group-hover:text-[#064E3B] uppercase tracking-wide">Habit 05</span>
+                            <h3 class="text-lg font-semibold text-gray-800">The Evening Reset</h3>
+                        </button>
+                    </div>
+
+                    <!-- Content Display (Right Column) -->
+                    <div class="lg:col-span-8 bg-[#F9F9F7] rounded-3xl p-6 md:p-10 border border-gray-200 relative min-h-[600px]">
+                        
+                        <!-- Content injected via JS -->
+                        <div id="habit-content" class="h-full flex flex-col">
+                            <!-- Default content loaded here -->
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Summary & Next Steps -->
+        <section id="next-steps" class="py-20 bg-[#064E3B] text-white">
+            <div class="container mx-auto px-4 max-w-4xl text-center">
+                <h2 class="text-3xl md:text-4xl serif mb-6">From Quickstart to Transformation</h2>
+                <p class="text-lg text-emerald-100 mb-10 max-w-2xl mx-auto">
+                    These 5 habits create the foundation. But real identity change happens when you implement systems that prevent relapse.
+                </p>
+
+                <div class="grid md:grid-cols-3 gap-6 text-left mb-12">
+                    <div class="bg-[#085f48] p-6 rounded-xl border border-[#0a7559]">
+                        <div class="text-xs font-bold text-emerald-300 uppercase mb-2">Phase 1</div>
+                        <h3 class="text-xl font-bold mb-2">Reset</h3>
+                        <p class="text-sm text-emerald-100">Stabilise routines. Learn hunger signals. Build the foundation.</p>
+                    </div>
+                    <div class="bg-[#085f48] p-6 rounded-xl border border-[#0a7559] opacity-75">
+                        <div class="text-xs font-bold text-emerald-300 uppercase mb-2">Phase 2</div>
+                        <h3 class="text-xl font-bold mb-2">Rebuild</h3>
+                        <p class="text-sm text-emerald-100">Install identity-based behaviours and emotional resilience.</p>
+                    </div>
+                    <div class="bg-[#085f48] p-6 rounded-xl border border-[#0a7559] opacity-75">
+                        <div class="text-xs font-bold text-emerald-300 uppercase mb-2">Phase 3</div>
+                        <h3 class="text-xl font-bold mb-2">Retain</h3>
+                        <p class="text-sm text-emerald-100">Create relapse-prevention systems for permanent results.</p>
+                    </div>
+                </div>
+
+                <button class="bg-white text-[#064E3B] font-bold py-4 px-10 rounded-full hover:bg-gray-100 transition-colors shadow-lg transform hover:-translate-y-1">
+                    Explore Phase 1: Reset Digital Immersion
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#043327] text-gray-400 py-10 text-center text-sm">
+        <p>&copy; 2024 EverLean. Weight loss designed for the long term.</p>
+    </footer>
+
+    <!-- Visualization & Content Choices:
+         1. Chart.js: Used for the 'Philosophy' chart to visualize qualitative concept of 'Willpower vs Habit'.
+         2. Interactive DOM Elements: Used for the 5 habits (Timer, Decision Tree, etc.) to drive engagement.
+         3. No SVG images used (CSS shapes or text icons). No Mermaid.
+    -->
+
+    <script>
+        // --- DATA STORAGE ---
+        const habitData = {
+            1: {
+                title: "The 20-Second Pause",
+                tagline: "Break the Autopilot",
+                why: "Most over-eating happens in a state of autopilot. This pause breaks the dopamine-driven 'rush' to eat. It transitions your nervous system from Stress Mode to Digestion Mode.",
+                tip: "Use this time to look at your food and acknowledge your hunger level.",
+                toolTitle: "Mindfulness Timer",
+                toolType: "timer"
+            },
+            2: {
+                title: "Protein First",
+                tagline: "The Satiety Method",
+                why: "Protein is the most satiating macronutrient. By eating it first, you trigger the release of GLP-1 (the fullness hormone) naturally. This ensures that even if you don't finish your meal, you’ve hit your most important nutritional goal.",
+                tip: "Aim for a palm-sized portion of protein at every meal.",
+                toolTitle: "Satiety Visualizer",
+                toolType: "visualizer"
+            },
+            3: {
+                title: "The Emotional Check-In",
+                tagline: "Head vs. Stomach",
+                why: "Stomach hunger grows slowly; head hunger (boredom, stress, habit) comes on suddenly. Identifying the source takes away the power of the craving.",
+                tip: "If it’s 'head hunger', drink a glass of water and wait 10 minutes. 90% of the time, it passes.",
+                toolTitle: "The Craving Decoder",
+                toolType: "decoder"
+            },
+            4: {
+                title: "Consistent Meal Timing",
+                tagline: "Circadian Rhythm",
+                why: "Your body loves rhythm. When your metabolism knows when to expect fuel, it manages insulin and hunger hormones more efficiently.",
+                tip: "Consistency is more important than perfection. If you're not hungry during your window, eat something small and high-protein.",
+                toolTitle: "Rhythm Builder",
+                toolType: "timeline"
+            },
+            5: {
+                title: "The Evening Reset",
+                tagline: "Closing the Kitchen",
+                why: "Late-night snacking is rarely about hunger—it’s about evening stress or habit. Stopping 2 hours before sleep improves your sleep quality and prevents the 'blood sugar roller coaster' the next morning.",
+                tip: "Replace the late-night snack with a herbal tea ritual.",
+                toolTitle: "Sleep Quality Simulator",
+                toolType: "simulator"
+            }
+        };
+
+        // --- CHART.JS IMPLEMENTATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('philosophyChart').getContext('2d');
+            
+            // Gradient for "Design" line
+            let gradientDesign = ctx.createLinearGradient(0, 0, 0, 400);
+            gradientDesign.addColorStop(0, 'rgba(6, 78, 59, 0.2)');
+            gradientDesign.addColorStop(1, 'rgba(6, 78, 59, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 4', 'Week 8', 'Week 12', 'Week 16', 'Year 1'],
+                    datasets: [
+                        {
+                            label: 'Willpower Approach',
+                            data: [90, 70, 40, 20, 10, 5],
+                            borderColor: '#9CA3AF',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            pointRadius: 0,
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'EverLean Design Approach',
+                            data: [20, 35, 55, 75, 85, 95],
+                            borderColor: '#064E3B',
+                            backgroundColor: gradientDesign,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#064E3B',
+                            pointRadius: 4,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { family: "'Inter', sans-serif" }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1A1A1A',
+                            titleFont: { family: "'Playfair Display', serif" },
+                            bodyFont: { family: "'Inter', sans-serif" },
+                            padding: 12,
+                            cornerRadius: 8,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.dataset.label === 'Willpower Approach') {
+                                        return 'Motivation fades over time.';
+                                    }
+                                    return 'Habits compound over time.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'Sustainability %' },
+                            grid: { color: '#f3f4f6' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // Load initial habit
+            loadHabit(1);
+        });
+
+        // --- INTERACTION LOGIC ---
+
+        function loadHabit(id) {
+            // Update Navigation UI
+            document.querySelectorAll('.habit-card').forEach(card => card.classList.remove('active'));
+            document.getElementById(`btn-habit-${id}`).classList.add('active');
+
+            const contentDiv = document.getElementById('habit-content');
+            const data = habitData[id];
+
+            // Generate Tool HTML based on type
+            let toolHTML = '';
+            
+            if (data.toolType === 'timer') {
+                toolHTML = `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 text-center shadow-sm">
+                        <div class="text-sm font-bold text-gray-400 uppercase mb-4">Try it now</div>
+                        <div id="timer-display" class="text-6xl font-black text-[#064E3B] mb-6 font-mono">20</div>
+                        <button onclick="startTimer()" id="timer-btn" class="btn-primary py-3 px-8 rounded-full font-bold shadow-md transform active:scale-95 transition-all">
+                            Start Pause
+                        </button>
+                        <p id="timer-msg" class="mt-4 text-sm text-gray-500 h-6 opacity-0 transition-opacity">Breathe. Observe. Prepare.</p>
+                    </div>
+                `;
+            } 
+            else if (data.toolType === 'visualizer') {
+                toolHTML = `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="text-sm font-bold text-gray-400 uppercase mb-4 text-center">Compare The Biological Signal</div>
+                        <div class="flex flex-col gap-4">
+                            <div class="cursor-pointer group" onclick="visualizeSatiety('carbs')">
+                                <div class="flex justify-between text-sm font-bold text-gray-600 mb-1">
+                                    <span>Bread/Carbs First</span>
+                                    <span class="group-hover:text-red-500 transition-colors">Click to simulate</span>
+                                </div>
+                                <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                    <div id="bar-carbs" class="bg-orange-300 h-4 rounded-full transition-all duration-1000 w-0"></div>
+                                </div>
+                                <p id="text-carbs" class="text-xs text-gray-400 mt-1 h-4"></p>
+                            </div>
+                            <div class="cursor-pointer group" onclick="visualizeSatiety('protein')">
+                                <div class="flex justify-between text-sm font-bold text-gray-600 mb-1">
+                                    <span>Protein First</span>
+                                    <span class="group-hover:text-[#064E3B] transition-colors">Click to simulate</span>
+                                </div>
+                                <div class="w-full bg-gray-100 rounded-full h-4 overflow-hidden">
+                                    <div id="bar-protein" class="bg-[#064E3B] h-4 rounded-full transition-all duration-1000 w-0"></div>
+                                </div>
+                                <p id="text-protein" class="text-xs text-gray-400 mt-1 h-4"></p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (data.toolType === 'decoder') {
+                toolHTML = `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm text-center">
+                        <div class="text-sm font-bold text-gray-400 uppercase mb-4">Craving Diagnostic</div>
+                        <div id="decoder-screen">
+                            <p class="text-lg font-medium mb-6">Where do you feel the hunger?</p>
+                            <div class="flex gap-4 justify-center">
+                                <button onclick="decoderStep('throat')" class="py-2 px-4 border-2 border-gray-200 rounded-lg hover:border-[#064E3B] hover:text-[#064E3B] transition-colors font-bold text-sm">Throat / Mouth</button>
+                                <button onclick="decoderStep('stomach')" class="py-2 px-4 border-2 border-gray-200 rounded-lg hover:border-[#064E3B] hover:text-[#064E3B] transition-colors font-bold text-sm">Stomach (Rumbling)</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (data.toolType === 'timeline') {
+                toolHTML = `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="text-sm font-bold text-gray-400 uppercase mb-4 text-center">Circadian Rhythm Visualizer</div>
+                        <div class="relative h-24 bg-gray-50 rounded-lg flex items-center px-4 overflow-hidden">
+                            <!-- Sunlight Gradient -->
+                            <div class="absolute inset-0 opacity-20 bg-gradient-to-r from-blue-900 via-yellow-200 to-blue-900"></div>
+                            
+                            <div class="w-1/3 text-center z-10 border-r border-gray-200/50">
+                                <span class="block text-xs font-bold text-gray-500">12pm - 1pm</span>
+                                <span class="text-[#064E3B] font-bold">Lunch</span>
+                            </div>
+                            <div class="w-1/3 text-center z-10 border-r border-gray-200/50">
+                                <span class="block text-xs font-bold text-gray-500">6pm - 7pm</span>
+                                <span class="text-[#064E3B] font-bold">Dinner</span>
+                            </div>
+                            <div class="w-1/3 text-center z-10">
+                                <span class="block text-xs font-bold text-gray-500">9pm+</span>
+                                <span class="text-red-400 font-bold">Fast</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-center mt-3 text-gray-500">Teaching your body when to expect fuel regulates insulin.</p>
+                    </div>
+                `;
+            }
+            else if (data.toolType === 'simulator') {
+                toolHTML = `
+                    <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                        <div class="text-sm font-bold text-gray-400 uppercase mb-4 text-center">Evening Scenario</div>
+                        <div class="flex justify-center gap-4 mb-4">
+                            <button onclick="simulateSleep('snack')" class="flex-1 py-3 border border-gray-200 rounded-lg hover:bg-red-50 text-sm font-bold">Late Snack</button>
+                            <button onclick="simulateSleep('tea')" class="flex-1 py-3 border border-gray-200 rounded-lg hover:bg-green-50 text-sm font-bold">Herbal Tea</button>
+                        </div>
+                        <div id="sleep-result" class="h-20 flex items-center justify-center text-center text-sm italic text-gray-400 bg-gray-50 rounded-lg px-4">
+                            Select a scenario above to see the biological impact.
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Inject Content
+            contentDiv.innerHTML = `
+                <div class="fade-in flex flex-col h-full">
+                    <div class="mb-8">
+                        <div class="inline-block px-3 py-1 bg-[#064E3B] bg-opacity-10 text-[#064E3B] rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                            ${data.tagline}
+                        </div>
+                        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4 serif">${data.title}</h2>
+                        <p class="text-lg text-gray-600 leading-relaxed">${data.why}</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <!-- Tool Section -->
+                        <div class="order-2 md:order-1">
+                            ${toolHTML}
+                        </div>
+                        
+                        <!-- Blueprint Tip -->
+                        <div class="order-1 md:order-2 flex flex-col justify-center bg-white p-6 rounded-xl border-l-4 border-[#D4AF37] shadow-sm">
+                            <span class="text-[#D4AF37] font-serif font-bold text-lg mb-2">Blueprint Tip</span>
+                            <p class="text-gray-700 font-medium">${data.tip}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- SPECIFIC TOOL FUNCTIONS ---
+
+        // Timer Logic
+        let timerInterval;
+        function startTimer() {
+            clearInterval(timerInterval);
+            let timeLeft = 20;
+            const display = document.getElementById('timer-display');
+            const btn = document.getElementById('timer-btn');
+            const msg = document.getElementById('timer-msg');
+            
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            msg.style.opacity = '1';
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                display.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    display.innerText = "Eat";
+                    msg.innerText = "Digestive system activated.";
+                    btn.disabled = false;
+                    btn.innerText = "Reset";
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }, 1000);
+        }
+
+        // Satiety Logic
+        function visualizeSatiety(type) {
+            const barCarbs = document.getElementById('bar-carbs');
+            const barProt = document.getElementById('bar-protein');
+            const textCarbs = document.getElementById('text-carbs');
+            const textProt = document.getElementById('text-protein');
+
+            // Reset
+            if(barCarbs) barCarbs.style.width = '0%';
+            if(barProt) barProt.style.width = '0%';
+            if(textCarbs) textCarbs.innerText = '';
+            if(textProt) textProt.innerText = '';
+
+            setTimeout(() => {
+                if (type === 'carbs') {
+                    barCarbs.style.width = '30%';
+                    textCarbs.innerText = "Quick spike, quick crash. Hunger returns soon.";
+                } else {
+                    barProt.style.width = '95%';
+                    textProt.innerText = "GLP-1 Triggered. Sustained fullness.";
+                }
+            }, 100);
+        }
+
+        // Decoder Logic
+        function decoderStep(choice) {
+            const screen = document.getElementById('decoder-screen');
+            if (choice === 'throat') {
+                screen.innerHTML = `
+                    <div class="text-center fade-in">
+                        <div class="text-4xl mb-2">🧠</div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Head Hunger</h4>
+                        <p class="text-sm text-gray-600 mb-4">This is sudden and specific. It's likely stress or boredom.</p>
+                        <div class="bg-blue-50 text-blue-800 p-3 rounded-lg font-bold text-sm">Action: Drink water & wait 10 mins.</div>
+                        <button onclick="loadHabit(3)" class="mt-4 text-xs underline text-gray-400">Reset</button>
+                    </div>
+                `;
+            } else {
+                screen.innerHTML = `
+                    <div class="text-center fade-in">
+                        <div class="text-4xl mb-2">🥗</div>
+                        <h4 class="text-xl font-bold text-[#064E3B] mb-2">True Hunger</h4>
+                        <p class="text-sm text-gray-600 mb-4">This builds slowly and isn't specific to one food.</p>
+                        <div class="bg-green-50 text-[#064E3B] p-3 rounded-lg font-bold text-sm">Action: Eat a protein-rich meal.</div>
+                        <button onclick="loadHabit(3)" class="mt-4 text-xs underline text-gray-400">Reset</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Sleep Simulator Logic
+        function simulateSleep(choice) {
+            const result = document.getElementById('sleep-result');
+            if (choice === 'snack') {
+                result.innerHTML = `
+                    <div class="fade-in">
+                        <span class="block font-bold text-red-600">Insulin Spike Detected</span>
+                        Sleep quality drops. Fat burning paused. Waking up hungry.
+                    </div>
+                `;
+                result.className = "h-20 flex items-center justify-center text-center text-sm bg-red-50 border border-red-100 rounded-lg px-4";
+            } else {
+                result.innerHTML = `
+                    <div class="fade-in">
+                        <span class="block font-bold text-[#064E3B]">Rest & Repair Mode</span>
+                        Deep sleep maximized. Growth hormone released. Waking up refreshed.
+                    </div>
+                `;
+                result.className = "h-20 flex items-center justify-center text-center text-sm bg-green-50 border border-green-100 rounded-lg px-4";
+            }
+        }
+
+    </script>
+    
+    <!-- CONFIRMATION: NO SVG graphics used (Tailwind borders/CSS shapes used). NO Mermaid JS used. -->
+</body>
+</html>
